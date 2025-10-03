@@ -1,0 +1,125 @@
+openapi: 3.0.3
+info:
+  title: Barbershop Training API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000
+paths:
+  /account:
+    get:
+      summary: GetAccount by phone
+      parameters:
+        - in: query
+          name: phone
+          schema:
+            type: string
+          required: true
+          description: Phone number (any format)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /appointments:
+    get:
+      summary: GetAppointments by phone or account_id
+      parameters:
+        - in: query
+          name: phone
+          schema: { type: string }
+          required: false
+        - in: query
+          name: account_id
+          schema: { type: string }
+          required: false
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  appointments:
+                    type: array
+                    items: { $ref: '#/components/schemas/Appointment' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /appointments/{appointment_id}/cancel:
+    post:
+      summary: CancelAppointment
+      parameters:
+        - in: path
+          name: appointment_id
+          schema: { type: string }
+          required: true
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Appointment' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+components:
+  schemas:
+    Account:
+      type: object
+      required: [account_id, name, phone, rewards_balance]
+      properties:
+        account_id: { type: string, example: ACCT-1001 }
+        name: { type: string, example: Sam Booker }
+        phone: { type: string, example: +1 (415) 555-0101 }
+        rewards_balance: { type: integer, example: 120 }
+        tier: { type: string, example: Gold }
+    Appointment:
+      type: object
+      required: [appointment_id, account_id, barber, starts_at, status]
+      properties:
+        appointment_id: { type: string, example: APPT-2001 }
+        account_id: { type: string, example: ACCT-1001 }
+        barber: { type: string, example: "Ava" }
+        starts_at: { type: string, format: date-time }
+        duration_minutes: { type: integer, example: 45 }
+        status: { type: string, enum: [scheduled, cancelled], example: scheduled }
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: { type: object }
