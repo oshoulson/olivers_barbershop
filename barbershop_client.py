@@ -2,7 +2,7 @@ import os
 import requests
 from typing import Optional, Dict, Any, List
 
-BASE_URL = os.getenv("BARBERSHOP_API_BASE", "http://localhost:8000")
+BASE_URL = os.getenv("BARBERSHOP_API_BASE", "https://olivers-barbershop.onrender.com/")
 
 class BarbershopAPI:
     def __init__(self, base_url: Optional[str] = None, timeout: int = 10):
