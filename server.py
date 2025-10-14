@@ -153,10 +153,27 @@ async def get_account(phone: str = Query(..., description="Phone number")):
     return find_account_by_phone(phone)
 
 @app.get("/appointments")
-async def get_appointments(phone: Optional[str] = None, account_id: Optional[str] = None) -> Dict[str, Any]:
-    if (phone and account_id) or (not phone and not account_id):
-        err(400, "BAD_REQUEST", "Provide either 'phone' or 'account_id', not both")
+async def get_appointments(
+    phone: Optional[str] = None, 
+    account_id: Optional[str] = None,
+    appointment_id: Optional[str] = None
+) -> Dict[str, Any]:
+    # Count how many parameters are provided
+    provided_params = sum([bool(phone), bool(account_id), bool(appointment_id)])
+    
+    if provided_params == 0:
+        err(400, "BAD_REQUEST", "Provide either 'phone', 'account_id', or 'appointment_id'")
+    elif provided_params > 1:
+        err(400, "BAD_REQUEST", "Provide only one of: 'phone', 'account_id', or 'appointment_id'")
 
+    # Handle appointment_id lookup
+    if appointment_id:
+        appt = APPOINTMENTS.get(appointment_id)
+        if not appt:
+            err(404, "APPOINTMENT_NOT_FOUND", f"No appointment_id {appointment_id}")
+        return {"appointments": [appt.__dict__]}
+
+    # Handle phone or account_id lookup (existing logic)
     if phone:
         account = find_account_by_phone(phone)
         acct_id = account.account_id
