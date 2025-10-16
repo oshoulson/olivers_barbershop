@@ -15,10 +15,16 @@ class BarbershopAPI:
         self._raise_for_error(r)
         return r.json()
 
-    def get_appointments(self, *, phone: Optional[str] = None, account_id: Optional[str] = None) -> List[Dict[str, Any]]:
-        if (phone and account_id) or (not phone and not account_id):
-            raise ValueError("Provide either phone or account_id")
-        r = requests.get(f"{self.base_url}/appointments", params={"phone": phone, "account_id": account_id}, timeout=self.timeout)
+    def get_appointments(self, *, phone: Optional[str] = None, account_id: Optional[str] = None, appointment_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        # Count how many parameters are provided
+        provided_params = sum([bool(phone), bool(account_id), bool(appointment_id)])
+        
+        if provided_params == 0:
+            raise ValueError("Provide either phone, account_id, or appointment_id")
+        elif provided_params > 1:
+            raise ValueError("Provide only one of: phone, account_id, or appointment_id")
+        
+        r = requests.get(f"{self.base_url}/appointments", params={"phone": phone, "account_id": account_id, "appointment_id": appointment_id}, timeout=self.timeout)
         self._raise_for_error(r)
         return r.json().get("appointments", [])
 
@@ -34,7 +40,8 @@ class BarbershopAPI:
                 payload = resp.json()
             except Exception:
                 resp.raise_for_status()
-            err = payload.get("error") or {}
+            # Handle FastAPI error format: {"detail": {"error": {...}}}
+            err = payload.get("detail", {}).get("error") or payload.get("error") or {}
             code = err.get("code", "HTTP_ERROR")
             message = err.get("message", f"HTTP {resp.status_code}")
             details = err.get("details")

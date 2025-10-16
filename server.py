@@ -40,6 +40,19 @@ def normalize_phone(p: str) -> str:
     return digits[-10:] if len(digits) >= 10 else digits
 
 
+def create_dynamic_date(base_date: datetime, reference_date: datetime = datetime(2025, 10, 16)) -> datetime:
+    """
+    Create a dynamic date by adjusting the base_date relative to the current date.
+    The reference_date (Oct 16, 2025) is used as the original reference point.
+    """
+    # Calculate the difference between the base_date and reference_date
+    time_diff = base_date - reference_date
+    
+    # Apply the same difference to the current date
+    current_date = datetime.now()
+    return current_date + time_diff
+
+
 # ---------- Seed (Oct 6 – Nov 6, 2025) ----------
 def add_account(account_id: str, name: str, phone: str, rewards: int, tier: str = "Basic") -> Account:
     acc = Account(account_id=account_id, name=name, phone=phone, rewards_balance=rewards, tier=tier)
@@ -93,39 +106,39 @@ def seed_data():
     def dt(y, m, d, hh, mm=0):
         return datetime(y, m, d, hh, mm)
 
-    # ---- Appointments (all within 2025-10-06 to 2025-11-06 inclusive) ----
+    # ---- Appointments (dynamically adjusted from 2025-10-06 to 2025-11-06) ----
     # Window edges (belong to a1)
-    add_appt("APPT-3001", "Ava", dt(2025, 10, 6, 9),  account_id=a1.account_id)     # boundary start
-    add_appt("APPT-3002", "Leo", dt(2025, 11, 6, 16), account_id=a1.account_id)     # boundary end
+    add_appt("APPT-3001", "Ava", create_dynamic_date(dt(2025, 10, 6, 9)),  account_id=a1.account_id)     # boundary start
+    add_appt("APPT-3002", "Leo", create_dynamic_date(dt(2025, 11, 6, 16)), account_id=a1.account_id)     # boundary end
 
     # Multiple future appts for a2
-    add_appt("APPT-3003", "Maya", dt(2025, 10, 10, 11), account_id=a2.account_id)
-    add_appt("APPT-3004", "Ben",  dt(2025, 10, 18, 14), account_id=a2.account_id)
-    add_appt("APPT-3005", "Nina", dt(2025, 10, 24, 10), account_id=a2.account_id, duration_minutes=30)
+    add_appt("APPT-3003", "Maya", create_dynamic_date(dt(2025, 10, 10, 11)), account_id=a2.account_id)
+    add_appt("APPT-3004", "Ben",  create_dynamic_date(dt(2025, 10, 18, 14)), account_id=a2.account_id)
+    add_appt("APPT-3005", "Nina", create_dynamic_date(dt(2025, 10, 24, 10)), account_id=a2.account_id, duration_minutes=30)
 
     # Same-day doubles for a3
-    add_appt("APPT-3006", "Ava", dt(2025, 10, 15, 9),  account_id=a3.account_id)
-    add_appt("APPT-3007", "Leo", dt(2025, 10, 15, 17), account_id=a3.account_id)
+    add_appt("APPT-3006", "Ava", create_dynamic_date(dt(2025, 10, 15, 9)),  account_id=a3.account_id)
+    add_appt("APPT-3007", "Leo", create_dynamic_date(dt(2025, 10, 15, 17)), account_id=a3.account_id)
 
     # Overlapping appts for a4
-    add_appt("APPT-3008", "Maya", dt(2025, 10, 20, 13),    account_id=a4.account_id)
-    add_appt("APPT-3009", "Maya", dt(2025, 10, 20, 13,15), account_id=a4.account_id)  # overlaps 3008
+    add_appt("APPT-3008", "Maya", create_dynamic_date(dt(2025, 10, 20, 13)),    account_id=a4.account_id)
+    add_appt("APPT-3009", "Maya", create_dynamic_date(dt(2025, 10, 20, 13,15)), account_id=a4.account_id)  # overlaps 3008
 
     # Already-cancelled (a5)
-    add_appt("APPT-3010", "Ben",  dt(2025, 10, 28, 12), account_id=a5.account_id, status="cancelled")
+    add_appt("APPT-3010", "Ben",  create_dynamic_date(dt(2025, 10, 28, 12)), account_id=a5.account_id, status="cancelled")
 
     # Different duration + barber variety (a5)
-    add_appt("APPT-3011", "Nina", dt(2025, 11, 2, 9), account_id=a5.account_id, duration_minutes=60)
+    add_appt("APPT-3011", "Nina", create_dynamic_date(dt(2025, 11, 2, 9)), account_id=a5.account_id, duration_minutes=60)
 
     # Straightforward one to cancel in demos (a6)
-    add_appt("APPT-3012", "Ava", dt(2025, 10, 12, 16), account_id=a6.account_id)
+    add_appt("APPT-3012", "Ava", create_dynamic_date(dt(2025, 10, 12, 16)), account_id=a6.account_id)
 
     # ---- Unassigned appointments (no account) ----
     # Useful for flows where the user has a confirmation code but no account
-    add_appt("APPT-U4001", "Ava",  dt(2025, 10, 9,  10))          # unassigned
-    add_appt("APPT-U4002", "Nina", dt(2025, 10, 19, 15), duration_minutes=30)
-    add_appt("APPT-U4003", "Maya", dt(2025, 10, 29, 11))
-    add_appt("APPT-U4004", "Leo",  dt(2025, 11, 5,  18))          # near window end
+    add_appt("APPT-U4001", "Ava",  create_dynamic_date(dt(2025, 10, 9,  10)))          # unassigned
+    add_appt("APPT-U4002", "Nina", create_dynamic_date(dt(2025, 10, 19, 15)), duration_minutes=30)
+    add_appt("APPT-U4003", "Maya", create_dynamic_date(dt(2025, 10, 29, 11)))
+    add_appt("APPT-U4004", "Leo",  create_dynamic_date(dt(2025, 11, 5,  18)))          # near window end
 
 seed_data()
 
